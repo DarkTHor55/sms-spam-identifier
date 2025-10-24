@@ -122,3 +122,89 @@ spam_wc=wc.generate(df[df['target']==1]['transform_text'].str.cat(sep=" "))
 
 plt.figure(figsize=(15,10))
 plt.imshow(spam_wc)
+
+df.head()
+
+spam_corpus=[]
+for msg in df[df['target']==1]['transform_text'].tolist():
+  for word in msg.split():
+    spam_corpus.append(word);
+
+len(spam_corpus)
+
+from collections import Counter
+
+common_words = Counter(spam_corpus).most_common(30)
+df_common = pd.DataFrame(common_words, columns=['word', 'count'])
+plt.figure(figsize=(12,6))
+sns.barplot(x='word', y='count', data=df_common)
+plt.xticks(rotation=90)
+plt.show()
+
+hpam_corpus=[]
+for msg in df[df['target']==0]['transform_text'].tolist():
+  for word in msg.split():
+    hpam_corpus.append(word);
+
+len(hpam_corpus)
+
+common_words = Counter(hpam_corpus).most_common(30 )
+
+df_common = pd.DataFrame(common_words, columns=['word', 'count'])
+
+plt.figure(figsize=(12,6))
+sns.barplot(x='word', y='count', data=df_common)
+plt.xticks(rotation=90)
+plt.show()
+
+from sklearn.feature_extraction.text import CountVectorizer,TfidfVectorizer
+cv=CountVectorizer()
+tfidf=TfidfVectorizer(max_features=3000)
+
+# X=cv.fit_transform(df['transform_text']).toarray() #from CountVectorizer
+X=tfidf.fit_transform(df['transform_text']).toarray()
+
+# from sklearn.preprocessing import MinMaxScaler
+# scaler=MinMaxScaler()
+# X=scaler.fit_transform(X)
+
+X
+
+y=df['target'].values
+
+from sklearn.model_selection import train_test_split
+
+X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.2,random_state=2)
+
+from sklearn.naive_bayes import GaussianNB,MultinomialNB,BernoulliNB
+from sklearn.metrics import accuracy_score,confusion_matrix,precision_score
+
+gnb=GaussianNB()
+mnb=MultinomialNB()
+bnb=BernoulliNB()
+
+
+
+gnb.fit(X_train,y_train)
+y_pred1=gnb.predict(X_train)
+print(accuracy_score(y_train,y_pred1))
+print(confusion_matrix(y_train,y_pred1))
+print(precision_score(y_train,y_pred1))
+
+mnb.fit(X_train,y_train)
+y_pred2=mnb.predict(X_train)
+print(accuracy_score(y_train,y_pred2))
+print(confusion_matrix(y_train,y_pred2))
+print(precision_score(y_train,y_pred2))
+
+bnb.fit(X_train,y_train)
+y_pred3=bnb.predict(X_train)
+print(accuracy_score(y_train,y_pred3))
+print(confusion_matrix(y_train,y_pred3))
+print(precision_score(y_train,y_pred3))
+
+# we choose tfidf-->MNB
+
+import pickle
+pickle.dump(tfidf,open('vectorizer.pkl','wb'))
+pickle.dump(mnb,open('model.pkl','wb'))
